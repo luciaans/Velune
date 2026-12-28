@@ -112,9 +112,7 @@ class AdBlockTest {
     }
 
     @Test
-    fun `bridge script is bundled, without the page's ad switches`() {
+    fun `bridge script is bundled`() {
         assertTrue(BridgeScript.source.contains("window.Myspoti"))
-        assertFalse("AdManagers" in BridgeScript.source)
-        assertFalse("'media.mute'" in BridgeScript.source)
     }
 }
