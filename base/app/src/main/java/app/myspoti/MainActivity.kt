@@ -826,108 +826,14 @@ class MainActivity : AppCompatActivity() {
 }
 
 @androidx.compose.runtime.Composable
-private fun VeluneWaveBars() {
-    val infinite = rememberInfiniteTransition(label = "veluneWave")
-    val barHeights = listOf(10f, 18f, 24f, 18f, 10f)
-    val phases = listOf(0, 120, 240, 360, 480)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.height(28.dp),
-    ) {
-        barHeights.forEachIndexed { idx, maxH ->
-            val animH by infinite.animateFloat(
-                initialValue = 6f,
-                targetValue = maxH,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(
-                        durationMillis = 520,
-                        delayMillis = phases[idx],
-                        easing = FastOutSlowInEasing,
-                    ),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-                label = "bar$idx",
-            )
-            Box(
-                Modifier
-                    .width(4.dp)
-                    .height(animH.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFA855F7), Color(0xFF7C3AED)))),
-            )
-        }
-    }
-}
-
-@androidx.compose.runtime.Composable
-private fun VeluneBrandCenter(
-    logoScale: Float = 1f,
-    logoAlpha: Float = 1f,
-    titleAlpha: Float = 1f,
-    titleOffsetDp: Float = 0f,
-    glowAlpha: Float = 0.28f,
-) {
-    Box(contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .size(220.dp)
-                .background(Brush.radialGradient(listOf(Color(0xFF7C3AED).copy(alpha = glowAlpha), Color.Transparent))),
-        )
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = "Velune",
-                modifier = Modifier
-                    .size(112.dp)
-                    .scale(logoScale)
-                    .alpha(logoAlpha),
-            )
-            Text(
-                "Velune",
-                color = Color.White,
-                fontFamily = com.music.spotui.ui.theme.AppSans,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                letterSpacing = 3.sp,
-                modifier = Modifier
-                    .padding(top = 12.dp)
-                    .offset(y = titleOffsetDp.dp)
-                    .alpha(titleAlpha),
-            )
-            Box(Modifier.padding(top = 18.dp).alpha(titleAlpha)) {
-                VeluneWaveBars()
-            }
-        }
-    }
-}
-
-@androidx.compose.runtime.Composable
 private fun VeluneSplashOverlay(onFinished: () -> Unit) {
-    val logoScale = remember { Animatable(0.84f) }
-    val logoAlpha = remember { Animatable(0f) }
-    val titleAlpha = remember { Animatable(0f) }
-    val titleOffset = remember { Animatable(14f) }
+    val logoScale = remember { Animatable(0.92f) }
     val overlayAlpha = remember { Animatable(1f) }
-    val infinite = rememberInfiniteTransition(label = "splashGlow")
-    val glowAlpha by infinite.animateFloat(
-        initialValue = 0.18f,
-        targetValue = 0.34f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "glow",
-    )
 
     LaunchedEffect(Unit) {
-        launch { logoAlpha.animateTo(1f, tween(320)) }
-        launch { logoScale.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
-        kotlinx.coroutines.delay(150)
-        launch { titleAlpha.animateTo(1f, tween(320)) }
-        launch { titleOffset.animateTo(0f, tween(360, easing = FastOutSlowInEasing)) }
-        kotlinx.coroutines.delay(900)
-        overlayAlpha.animateTo(0f, tween(350))
+        logoScale.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
+        kotlinx.coroutines.delay(500)
+        overlayAlpha.animateTo(0f, tween(260))
         onFinished()
     }
 
@@ -938,12 +844,12 @@ private fun VeluneSplashOverlay(onFinished: () -> Unit) {
             .background(com.music.spotui.ui.theme.AppBackground),
         contentAlignment = Alignment.Center,
     ) {
-        VeluneBrandCenter(
-            logoScale = logoScale.value,
-            logoAlpha = logoAlpha.value,
-            titleAlpha = titleAlpha.value,
-            titleOffsetDp = titleOffset.value,
-            glowAlpha = glowAlpha,
+        Image(
+            painter = painterResource(R.drawable.ic_splash_mark),
+            contentDescription = "Velune",
+            modifier = Modifier
+                .size(128.dp)
+                .scale(logoScale.value),
         )
     }
 }
@@ -951,21 +857,27 @@ private fun VeluneSplashOverlay(onFinished: () -> Unit) {
 /** Shown between Spotify's login page and the first screen. */
 @androidx.compose.runtime.Composable
 private fun ConnectingScreen() {
-    val infinite = rememberInfiniteTransition(label = "connGlow")
-    val glowAlpha by infinite.animateFloat(
-        initialValue = 0.18f,
-        targetValue = 0.34f,
+    val infinite = rememberInfiniteTransition(label = "connPulse")
+    val pulseAlpha by infinite.animateFloat(
+        initialValue = 0.65f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
+            animation = tween(850, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
-        label = "glow",
+        label = "pulse",
     )
     Box(
         Modifier.fillMaxSize().background(com.music.spotui.ui.theme.AppBackground),
         contentAlignment = Alignment.Center,
     ) {
-        VeluneBrandCenter(glowAlpha = glowAlpha)
+        Image(
+            painter = painterResource(R.drawable.ic_splash_mark),
+            contentDescription = "Velune",
+            modifier = Modifier
+                .size(128.dp)
+                .alpha(pulseAlpha),
+        )
         // Reported: a loading that never ends after the sign-in. Past a long wait, a way to a report.
         var long by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { kotlinx.coroutines.delay(12_000); long = true }
