@@ -3607,6 +3607,15 @@ object SongPlayer {
      * match gate), played alone; a short message when Spotify is not asked (signed out, turned off) or has no such
      * recording, so the tap is never lost.
      */
+    private fun showCatalogFailureToast(m: com.music.spotui.data.catalog.SpotifyMatch) {
+        val msg = if (m is com.music.spotui.data.catalog.SpotifyMatch.NotAsked && !accountPlays) {
+            app.myspoti.engine.R.string.why_source_none_chosen
+        } else {
+            com.music.spotui.data.catalog.SpotifyMatch.message(m)
+        }
+        msg?.let { main.post { android.widget.Toast.makeText(Graph.app, it, android.widget.Toast.LENGTH_SHORT).show() } }
+    }
+
     private fun playCatalogSong(song: String, context: Context?, askExtensions: Boolean) {
         val uri = song.removePrefix(com.music.spotui.data.catalog.CatalogRuntime.PLAY_PREFIX)
         app.myspoti.host.android.MyspotiRuntime.scope.launch {
@@ -3615,7 +3624,17 @@ object SongPlayer {
             }
             if (m !is com.music.spotui.data.catalog.SpotifyMatch.Found) {
                 app.myspoti.host.android.Logbook.log("catalog: $uri not played on Spotify: $m")
-                com.music.spotui.data.catalog.SpotifyMatch.message(m)?.let { android.widget.Toast.makeText(Graph.app, it, android.widget.Toast.LENGTH_SHORT).show() }
+                if (askExtensions && com.music.spotui.extensions.Extensions.hasAudioSource()) {
+                    val t = runCatching { com.music.spotui.data.catalog.CatalogRuntime.chain().track(uri) }.getOrNull()
+                    if (t != null) {
+                        val model = Graph.api.songOf(t).copy(spotifyTrackId = uri.replace(':', '_'), playable = true)
+                        playThroughExtensions(model.spotifyTrackId, model, "", fallback = { showCatalogFailureToast(m) }) { isLatest, _ ->
+                            com.music.spotui.extensions.ExtensionAudio.playList(listOf(model), model, "", shuffle = false, contextUri = "", isLatest = isLatest)
+                        }
+                        return@launch
+                    }
+                }
+                showCatalogFailureToast(m)
                 return@launch
             }
             val (id, t) = m.id to m.track

@@ -96,15 +96,13 @@ fun WelcomeScreen(onLogin: () -> Unit) {
                     painter = painterResource(R.drawable.ic_launcher_foreground),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(120.dp)
+                        .size(132.dp)
                         .graphicsLayer {
                             val v = parts[0].value
                             alpha = v
                             val s = 0.85f + 0.15f * v
                             scaleX = s; scaleY = s
-                        }
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(tone(0xFF181818)),
+                        },
                 )
                 Spacer(Modifier.height(28.dp))
                 Text(stringResource(R.string.brand_name), color = AppText, fontFamily = AppSans, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp,

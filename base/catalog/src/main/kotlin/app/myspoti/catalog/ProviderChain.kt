@@ -179,9 +179,12 @@ class ProviderChain(
     private fun queries(title: String) = listOf(title, Match.stripped(title)).distinct()
 
     private suspend fun bestOf(p: MetadataProvider, title: String, artist: String, durationMs: Long): Hit? {
+        val artists = listOf(artist, Match.artists(artist).firstOrNull().orEmpty()).distinct()
         for (query in queries(title)) {
-            p.find(query, artist).map { it to Match.score(title, artist, durationMs, it.track) }
-                .filter { it.second >= Match.SURE }.maxByOrNull { it.second }?.let { return it.first }
+            for (a in artists) {
+                p.find(query, a).map { it to Match.score(title, artist, durationMs, it.track) }
+                    .filter { it.second >= Match.SURE }.maxByOrNull { it.second }?.let { return it.first }
+            }
         }
         return null
     }

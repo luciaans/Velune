@@ -28,5 +28,8 @@ object AccountProviderPref {
         prefs(c).edit().putString(KEY, v).apply()
         com.music.spotui.di.AccountSync.providerChanged()
         com.music.spotui.di.YtmRuntime.startIfChosen()
+        if (v == AccountProviders.SPOTIFY && !c.getSharedPreferences("myspoti_prefs", Context.MODE_PRIVATE).getBoolean("LoggedIn", false)) {
+            app.myspoti.host.android.MyspotiRuntime.host.requestSignIn()
+        }
     }
 }

@@ -955,12 +955,12 @@ private fun AutoMixCacheRow() {
 private fun AccountProviderRows() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val pref = com.music.spotui.data.preferences.AccountProviderPref
+    val signedIn = ctx.getSharedPreferences("myspoti_prefs", 0).getBoolean("LoggedIn", false)
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
         Text(stringResource(R.string.settings_account_provider_title), color = AppText, fontSize = 16.sp)
         Text(stringResource(R.string.settings_account_provider_detail), color = AppMuted, fontSize = 12.sp)
         Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
             // "None" is not offered once Spotify is signed in: there is nothing to switch to.
-            val signedIn = ctx.getSharedPreferences("myspoti_prefs", 0).getBoolean("LoggedIn", false)
             for (id in app.myspoti.api.account.AccountProviders.OFFERED) {
                 if (signedIn && id == app.myspoti.api.account.AccountProviders.NONE) continue
                 val selected = pref.id == id
@@ -973,6 +973,15 @@ private fun AccountProviderRows() {
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
+        }
+    }
+    if (pref.id == app.myspoti.api.account.AccountProviders.SPOTIFY && !signedIn) {
+        Column(
+            Modifier.fillMaxWidth().clickable { app.myspoti.host.android.MyspotiRuntime.host.requestSignIn() }
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+        ) {
+            Text(stringResource(R.string.welcome_login), color = AppText, fontSize = 16.sp)
+            Text(stringResource(R.string.accounts_add_detail), color = AppMuted, fontSize = 12.sp)
         }
     }
     if (pref.id != app.myspoti.api.account.AccountProviders.YTMUSIC) return

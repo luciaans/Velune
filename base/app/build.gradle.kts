@@ -26,7 +26,7 @@ val ABI_NAMES = mapOf("arm64-v8a" to "ARMv8", "armeabi-v7a" to "ARMv7")
  * so their update check, which installs only its own package, opens the release page for these
  * instead of trying an APK it cannot install over itself.
  */
-val APK_NAME = "Melzo"
+val APK_NAME = "Velune"
 
 android {
     testOptions {
@@ -48,8 +48,8 @@ android {
     defaultConfig {
         // One app for every channel: stable and beta updates install over each other (the channel is a
         // setting in About), so both are "app.myspoti", signed with the same key.
-        applicationId = if (automixLab) "app.myspoti.automixlab" else "app.myspoti"
-        manifestPlaceholders["appLabel"] = if (automixLab) "Myspoti Mix Lab" else "Melzo"
+        applicationId = if (automixLab) "app.velune.automixlab" else "app.velune"
+        manifestPlaceholders["appLabel"] = if (automixLab) "Velune Mix Lab" else "Velune"
         // The adb command line (com.music.spotui.cli): betas and debug builds only.
         manifestPlaceholders["cliEnabled"] = beta.toString()
         minSdk = 29
@@ -106,7 +106,7 @@ android {
 
     buildTypes {
         debug {
-            manifestPlaceholders["appLabel"] = if (automixLab) "Myspoti Mix Lab" else "Melzo"
+            manifestPlaceholders["appLabel"] = if (automixLab) "Velune Mix Lab" else "Velune"
             manifestPlaceholders["cliEnabled"] = "true"
             buildConfigField("String", "UPDATE_REPO", "\"\"")
         }
@@ -117,7 +117,7 @@ android {
             // -PoverDev: the optimised build under the dev app's id, to measure the speed of a
             // beta on the test phone without replacing the signed beta installed there.
             if (findProperty("overDev") != null && !automixLab) {
-                manifestPlaceholders["appLabel"] = "Myspoti"
+                manifestPlaceholders["appLabel"] = "Velune"
                 buildConfigField("String", "UPDATE_REPO", "\"\"")
             }
             // The Mix Lab stays drivable from the CLI in its optimised build, as in its debug one.

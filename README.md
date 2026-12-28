@@ -1,43 +1,25 @@
-Melzo - formerly Spoon
+<div align="center">
 
-[![Release](https://img.shields.io/github/v/release/prakha194/Melzo)](https://github.com/prakha194/Melzo/releases/latest)
-[![License: GPL-3.0](https://img.shields.io/github/license/prakha194/Melzo)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/prakha194/Melzo?style=social)](https://github.com/prakha194/Melzo/stargazers)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/Xg8qak4afr)
+<img src="docs/logo.png" alt="Velune" width="128" />
 
-**A free, open-source music player for Android, Android TV and Wear OS that plays through your own Spotify account.**
+# Velune
 
-No ads added by the app, no tracking, nothing sent to the developer. A free Spotify account is enough.
+**A free, open-source Spotify Web Player client for Android, Android TV, and Wear OS.**
 
-> [!NOTE]
-> App is still on Development phase , Kindly report an issue, Your Patience is highly praised and valuable 😍🤭
-> Melzo is released under GPL-3.0 and maintained by Prashant. 😎. Melzo is not affiliated with Spotify.
+No ads added by the app, no tracking, and a free Spotify account is enough —<br>
+with Classic & Immersive looks, synced lyrics, offline extensions, and local playback.
 
-🌐 **[Website: prakha194.github.io/Melzo](https://prakha194.github.io/Melzo/)** — screenshots, the three-step install guide, FAQ and the extension store.
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-A855F7?style=for-the-badge)](LICENSE)
+[![Android 10+](https://img.shields.io/badge/Android-10%2B-1F1F23?style=for-the-badge&logo=android&logoColor=A855F7)](base/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose-1F1F23?style=for-the-badge&logo=kotlin&logoColor=A855F7)](base/app/)
 
-<p align="center">
-  <img src="docs/screenshots/banner.jpg" alt="Melzo in its two looks: the Immersive home and player, the Classic player and an artist page" width="100%">
-</p>
-
-<p align="center">
-  <a href="https://github.com/prakha194/Melzo/releases/latest"><b>⬇ Download the latest release</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/prakha194/Melzo/releases"><img src="https://img.shields.io/github/downloads/prakha194/Melzo/total?label=total%20downloads&color=1DB954&style=flat-square" alt="Total downloads"></a>
-  <a href="https://github.com/prakha194/Melzo/stargazers"><img src="https://img.shields.io/github/stars/prakha194/Melzo?label=stars&color=1DB954&style=flat-square" alt="Stars"></a>
-</p>
-
-<p align="center">
-  <a href="https://prakha194.github.io/buy-me-a-coffee/"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" height="44"></a>
-  <a href="https://github.com/sponsors/prakha194"><img src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="44"></a>
-</p>
+</div>
 
 ---
 
 ## How it works
 
-You sign in on Spotify's own login page, so the app never sees your password. Behind the scenes, Spotify's official Web Player plays the music in a hidden view, using your phone's DRM. Melzo draws its own native screens on top and controls it.
+You sign in on Spotify's own login page, so the app never sees your password. Behind the scenes, Spotify's official Web Player plays the music in a hidden view, using your phone's DRM. Velune draws its own native screens on top and controls it.
 
 Because playback goes through Spotify's own player, your plays are reported to Spotify just like in a browser. They count for the artists, in your listening history and in your Wrapped.
 
@@ -75,67 +57,12 @@ Because playback goes through Spotify's own player, your plays are reported to S
 - Optional Live Radio from the [Radio Browser](https://www.radio-browser.info) directory
 - 69 languages, data saver, battery saver, AMOLED black and accent colours
 
-## Install
-
-1. Download the APK from the [latest release](https://github.com/prakha194/Melzo/releases/latest). Android 10 or later is required.
-2. Open it. Android asks once to allow installs from your browser or file manager.
-3. Tap **Log in with Spotify**, sign in, pick your sound quality, and you're in.
-
-Each release carries:
-
-| File | For |
-|---|---|
-| `Melzo-<version>-universal.apk` | Every phone: 64-bit and 32-bit in one file. **Pick this one.** |
-| `Melzo-<version>-ARMv8.apk` | Most phones from the last ten years (64-bit), when a smaller file is published |
-| `Melzo-<version>-ARMv7.apk` | Older or entry-level 32-bit phones |
-| `Melzo-<version>-TV.apk` | Android TV and Google TV |
-
-Every APK has a matching `.sha256` file if you want to check the download.
-
-**Updating:** Melzo tells you when a newer release is out — a card with **Update now** (opens the release page) and **Not now**. Because each build is signed, installing a new APK over an old one works only when both carry the same key; if Android refuses, uninstall the old Melzo first (your Spotify account and library are not affected).
-
-**Coming from Myspoti or Orpheon?** Those are separate apps (`app.myspoti`, `app.orpheon`), so Melzo installs next to them. Uninstall the old one when you no longer need it.
-
-## Screenshots
-
-Two looks, switched in Settings → Display.
-
-**Immersive**
-
-| Home | Player |
-|:---:|:---:|
-| <img src="docs/screenshots/immersive-home.jpg" width="200" alt="Immersive home"> | <img src="docs/screenshots/immersive-player.jpg" width="200" alt="Immersive player"> |
-
-**Classic**
-
-| Home | Player | Artist | Album |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.jpg" width="200" alt="Classic home"> | <img src="docs/screenshots/player.jpg" width="200" alt="Classic player"> | <img src="docs/screenshots/artist.jpg" width="200" alt="Artist"> | <img src="docs/screenshots/album.jpg" width="200" alt="Album"> |
-
 ## Privacy
 
 - **Spotify** receives your plays, as with any Spotify client.
 - **Lyrics sites, Genius and Google Translate** are queried for lyrics, song meanings and translations.
 - **Extensions** contact only the hosts they list, shown to you before you install them.
 - **Live Radio**, if you turn it on, queries Radio Browser and each station's own server.
-- **Nothing is sent to the developer.**
-
-## FAQ
-
-**Is it safe for my account?**
-Melzo talks to Spotify the same way the Web Player does, and you sign in on Spotify's own page. Ads play as Spotify sends them. See the [disclaimer](#disclaimer).
-
-**Spotify refused to play a song. What can I do?**
-Some new or free accounts are refused by Spotify. Open Settings → **Export a diagnostic report** and attach it to a [GitHub issue](https://github.com/prakha194/Melzo/issues). The report holds the app's recent log and your phone model — never your password or login tokens.
-
-**Do downloaded songs count in my Wrapped?**
-No. Downloaded songs play from your phone and aren't reported to Spotify. They still count in Melzo's own recap. Streamed songs count as usual.
-
-**Does Melzo download Spotify audio?**
-No. There's no DRM circumvention. Offline files come only from a download-source extension you choose to install.
-
-**Why is Home empty?**
-Home is Spotify's own feed. It fills once you are signed in and have listened to a few things; a brand-new account can stay empty for a while. Search, Your Library and artist pages work right away.
 
 ## Building from source
 
@@ -143,21 +70,12 @@ The Android project is in [`base/`](base). You need JDK 17+ and the Android SDK 
 
 ```bash
 cd base
-./gradlew assembleDebug          # debug build
-./gradlew testDebugUnitTest      # unit tests
+./gradlew assembleDebug                      # debug build
+./gradlew assembleRelease -Pabis=arm64-v8a   # optimized 64-bit release build
+./gradlew testDebugUnitTest                  # unit tests
 ```
 
-Release APK (signed with the key in `base/keystore/keystore.properties`):
-
-```bash
-cd base
-./gradlew assembleRelease -PappVersionName=1.0.9 -PappVersionCode=109 \
-  -Pabis=arm64-v8a,armeabi-v7a
-```
-
-The APK ends up in `base/app/build/outputs/apk/release/`.
-
-Every push to `main` is built by GitHub Actions (`.github/workflows/build-apk.yml`); the APK is attached to the run as the `spoon-apk` artifact. A `vX.Y.Z` tag publishes it as a GitHub Release.
+The APK ends up in `base/app/build/outputs/apk/debug/` or `base/app/build/outputs/apk/release/`.
 
 ### Project layout
 
@@ -174,27 +92,18 @@ Every push to `main` is built by GitHub Actions (`.github/workflows/build-apk.ym
 | `:automix`, `:pass`, `:wear` | AutoMix, moving settings to another device, Wear OS |
 | `:app` | The Compose UI, in its Classic and Immersive looks |
 
-## Support
-
-Melzo is free and made in spare time. If you enjoy it, you can [buy me a coffee](https://prakha194.github.io/buy-me-a-coffee/) or [sponsor on GitHub](https://github.com/sponsors/prakha194), also from **About** in the app. Nothing is locked behind a donation.
-
-Bugs and requests: [GitHub issues](https://github.com/prakha194/Melzo/issues). Chat, help and screenshots: the [Discord server](https://discord.gg/Xg8qak4afr).
-
 ## Credits
 
-Based on [Myspoti](https://github.com/kota-zo/myspoti) and its contributors, under GPL-3.0.
-
-**BitChord.** The Immersive look and the equalizer come from [BitChord](https://github.com/kushagrasinghx/BitChord) by kushagrasinghx and contributors (GPL-3.0-or-later).
-
-**Others**
-- UI etc. are based on other open source projects, which falls under fair license use.
+- Based on [Melzo](https://github.com/prakha194/Melzo) by Prashant, under GPL-3.0.
+- Originally based on [Myspoti](https://github.com/kota-zo/myspoti) and its contributors, under GPL-3.0.
+- **BitChord.** The Immersive look and the equalizer come from [BitChord](https://github.com/kushagrasinghx/BitChord) by kushagrasinghx and contributors (GPL-3.0-or-later).
 
 Full notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Disclaimer
 
-Melzo is not affiliated with Spotify or with any streaming service or content provider. You sign in with your own account and use the app at your own risk. The maintainer is not liable for any misuse of the app or of the extensions installed in it. If you can, support the artists you listen to by subscribing or buying their music.
+Velune is not affiliated with Spotify or with any streaming service or content provider. You sign in with your own account and use the app at your own risk. The maintainer is not liable for any misuse of the app or of the extensions installed in it. If you can, support the artists you listen to by subscribing or buying their music.
 
 ## License
 
-GPL-3.0. If you reuse this code you must credit Melzo and keep the licence notices, and publish your complete source under GPL-3.0. Closed-source or uncredited copies are violations of the licence.
+GPL-3.0. If you reuse this code you must credit Melzo and Velune, keep the licence notices, and publish your complete source under GPL-3.0. Closed-source or uncredited copies are violations of the licence.

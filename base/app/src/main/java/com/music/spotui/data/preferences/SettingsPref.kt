@@ -121,7 +121,7 @@ object ConnectMirrorPref {
 
     private fun initial(c: Context): Boolean {
         val p = prefs(c)
-        // Melzo: turned off once, for every install. Mirrored playback is what made a skipped
+        // Velune: turned off once, for every install. Mirrored playback is what made a skipped
         // track jump back to the previous one on some accounts; the setting stays, so anyone who
         // wants the mirror back turns it on again.
         if (!p.getBoolean(KEY_OFF_ONCE, false)) {

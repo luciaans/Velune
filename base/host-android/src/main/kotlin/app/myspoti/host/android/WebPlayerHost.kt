@@ -80,6 +80,15 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
      */
     private val _plainSignIn = MutableSharedFlow<Unit>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val plainSignIn: kotlinx.coroutines.flow.SharedFlow<Unit> = _plainSignIn
+    fun requestSignIn() { _plainSignIn.tryEmit(Unit) }
+    fun dismissSignInView() = main.post {
+        signInView?.let { v ->
+            runCatching { (v.parent as? ViewGroup)?.removeView(v) }
+            runCatching { v.destroy() }
+        }
+        signInView = null
+        signInDone = null
+    }
     override val messages: SharedFlow<String> = _messages
 
     private val _url = MutableStateFlow("")
@@ -732,6 +741,11 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
     private var signInDone: ((Boolean) -> Unit)? = null
 
     fun attachSignInView(root: ViewGroup, done: (Boolean) -> Unit) = main.post {
+        signInView?.let { v ->
+            runCatching { (v.parent as? ViewGroup)?.removeView(v) }
+            runCatching { v.destroy() }
+        }
+        signInView = null
         signInDone = done
         // The view's own context, as the client whose sign-in works builds it.
         val ctx = root.context
@@ -742,7 +756,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         useProfile(w)
         fun say0(line: String) {
             runCatching { Logbook.log("spotify login: " + line.take(300)) }
-            runCatching { android.util.Log.d("MelzoSpotify", line) }
+            runCatching { android.util.Log.d("VeluneSpotify", line) }
         }
         // Spotify rejects a sign-in whose requests carry the app's package in X-Requested-With
         // (HTTP 400 on /login/code/send). Where the WebView lets the header be dropped, it is;
@@ -792,14 +806,8 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         // runs was refused storage access inside the profile. The sp_dc it earns is copied to the
         // player's profile when the sign-in completes.
         val jar = cookies()
-        jar.apply {
-            setAcceptCookie(true)
-            setAcceptThirdPartyCookies(w, true)
-            removeAllCookies(null)
-            flush()
-            // Storage too: a session left behind by an earlier attempt is what the page reads.
-            runCatching { android.webkit.WebStorage.getInstance().deleteAllData() }
-        }
+        jar.setAcceptCookie(true)
+        jar.setAcceptThirdPartyCookies(w, true)
 
         /**
          * The sign-in is over when the session exists — the `sp_dc` cookie — whatever page Spotify
@@ -809,9 +817,10 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         fun finishIfSignedIn(why: String) {
             if (signInView == null) return
             val earned = runCatching { jar.getCookie("https://accounts.spotify.com") }.getOrNull().orEmpty() +
-                runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty()
+                runCatching { jar.getCookie("https://open.spotify.com") }.getOrNull().orEmpty() +
+                runCatching { jar.getCookie("https://.spotify.com") }.getOrNull().orEmpty()
             val dc = earned.split(';').map { it.trim() }.firstOrNull { it.startsWith("sp_dc=") }
-            val onPlayer = why.contains("open.spotify.com") || why.contains("www.spotify.com")
+            val onPlayer = why.contains("open.spotify.com") && !why.contains("/login")
             if (dc == null && !onPlayer) return
             say0(if (dc != null) "signed in ($why): sp_dc found" else "signed in ($why): the player page is up, no cookie read")
             jar.flush()
@@ -841,7 +850,7 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
         // the page itself printed when it answered "Oops! Something went wrong".
         fun say(line: String) {
             runCatching { Logbook.log("spotify login: " + line.take(300)) }
-            runCatching { android.util.Log.d("MelzoSpotify", line) }
+            runCatching { android.util.Log.d("VeluneSpotify", line) }
         }
         w.webChromeClient = object : WebChromeClient() {
             override fun onCreateWindow(
@@ -907,8 +916,15 @@ class WebPlayerHost(private val context: Context) : BridgeHost {
             }
         }
         signInView = w
-        w.loadUrl("https://accounts.spotify.com/en/login")
         root.addView(w)
+        jar.removeAllCookies {
+            main.post {
+                if (signInView !== w) return@post
+                jar.flush()
+                runCatching { webStorage().deleteAllData() }
+                w.loadUrl("https://accounts.spotify.com/en/login")
+            }
+        }
     }
 
     /**

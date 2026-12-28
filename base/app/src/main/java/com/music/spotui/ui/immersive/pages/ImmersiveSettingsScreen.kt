@@ -1221,11 +1221,19 @@ private fun AccountsPage(back: () -> Unit) {
     ImmersivePage(title = stringResource(R.string.accounts_title), onBack = back) {
         // The account provider: where extension plays are counted and the library is read from (one at a time).
         immersiveGroup("account", headerRes = R.string.settings_account_provider_title, footerRes = R.string.settings_account_provider_detail) {
+            val spotifySignedIn = ctx.getSharedPreferences("myspoti_prefs", 0).getBoolean("LoggedIn", false)
             for (id in app.myspoti.api.account.AccountProviders.OFFERED) row {
                 ImmersiveChoiceRow(
                     com.music.spotui.ui.components.accountProviderLabel(id),
                     selected = com.music.spotui.data.preferences.AccountProviderPref.id == id,
                     onClick = { com.music.spotui.data.preferences.AccountProviderPref.set(ctx, id) },
+                )
+            }
+            if (com.music.spotui.data.preferences.AccountProviderPref.id == app.myspoti.api.account.AccountProviders.SPOTIFY && !spotifySignedIn) row {
+                ImmersiveGroupRow(
+                    title = stringResource(R.string.welcome_login),
+                    chevron = true,
+                    onClick = { app.myspoti.host.android.MyspotiRuntime.host.requestSignIn() },
                 )
             }
             if (com.music.spotui.data.preferences.AccountProviderPref.id == app.myspoti.api.account.AccountProviders.YTMUSIC) row {

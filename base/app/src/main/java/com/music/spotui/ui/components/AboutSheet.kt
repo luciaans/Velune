@@ -47,11 +47,6 @@ import kotlinx.coroutines.launch
 
 private val repo get() = BuildConfig.UPDATE_REPO.ifBlank { "Kirisos-Guna/myspoti" }
 val REPO_URL get() = "https://github.com/prakha194/Melzo"
-const val COFFEE_URL = "https://prakha194.github.io/buy-me-a-coffee/"
-const val TELEGRAM_URL = "https://t.me/discussion4melzo"
-const val DISCORD_URL = "https://discord.gg/Xg8qak4afr"
-const val SITE_URL = "https://prakha194.github.io/Melzo/"
-const val SPONSOR_URL = "https://github.com/sponsors/prakha194"
 
 private fun openUrl(context: Context, url: String) {
     runCatching {
@@ -75,38 +70,25 @@ fun AboutSheet(onDismiss: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 20.dp)) {
                 Image(
                     painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
-                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(tone(0xFF121212)),
+                    modifier = Modifier.size(56.dp),
                 )
                 Column(Modifier.padding(start = 14.dp)) {
-                    Text("Melzo", color = AppText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Velune", color = AppText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text("${stringResource(R.string.settings_item_version_title)} ${BuildConfig.VERSION_NAME}",
                         color = AppMuted, fontSize = 13.sp)
                 }
             }
             Text(stringResource(R.string.about_free), color = AppMuted, fontSize = 13.sp,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp))
-            Text("Melzo is made by Prashant.", color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            Text("Velune is based on Melzo by Prashant (GPL-3.0).", color = AppText, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp))
-            Text("Your contribution helps keep running Melzo", color = AppMuted, fontSize = 12.sp,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp))
-            // One row of small round buttons: a cup, Telegram, Discord, the website.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp),
             ) {
                 RoundLink(Color(0xFF30363D), "GitHub", REPO_URL, BrandIcons.GitHub) { openUrl(context, it) }
-                RoundLink(Color(0xFFFFDD00), "\u2615", COFFEE_URL) { openUrl(context, it) }
-                RoundLink(Color(0xFF5865F2), "Discord", DISCORD_URL, BrandIcons.Discord) { openUrl(context, it) }
-                RoundLink(Color(0xFF229ED9), "Telegram", TELEGRAM_URL, BrandIcons.Telegram) { openUrl(context, it) }
-                RoundLink(Color(0xFF111111), "\uD83C\uDF10", SITE_URL) { openUrl(context, it) }
             }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp)
-                    .fillMaxWidth().height(48.dp).clip(RoundedCornerShape(50))
-                    .background(Color(0xFFEA4AAA)).pressable(0.96f) { openUrl(context, SPONSOR_URL) },
-            ) { Text("Sponsor on GitHub", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -221,26 +203,6 @@ fun StarOnGitHubButton(modifier: Modifier = Modifier, onClick: (() -> Unit)? = n
         modifier = modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(50))
             .background(AppAccent).pressable(0.96f) { onClick?.invoke(); openUrl(context, REPO_URL) },
     ) { Text("★ " + stringResource(R.string.about_star_action), color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-}
-
-/** "Support Myspoti" from the profile menu: a star on GitHub. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SupportSheet(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    com.music.spotui.extensions.ProtectedSurfaceEffect(app.myspoti.extensions.ProtectedSurface.SUPPORT)
-    LookSheet(
-        onDismissRequest = onDismiss,
-        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = tone(0xFF282828),
-    ) {
-        androidx.compose.foundation.layout.Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
-            Text(stringResource(R.string.support_title), color = AppText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.about_star_body), color = AppMuted, fontSize = 14.sp,
-                modifier = Modifier.padding(top = 10.dp, bottom = 18.dp))
-            StarOnGitHubButton { onDismiss() }
-        }
-    }
 }
 
 @Composable

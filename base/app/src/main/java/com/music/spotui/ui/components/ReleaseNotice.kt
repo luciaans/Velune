@@ -47,8 +47,8 @@ private fun openReleasePage(context: Context) {
 }
 
 /** The release page a newer build sends people to. */
-const val RELEASES_PAGE = "https://github.com/prakha194/Spoon/releases/latest"
-private const val LATEST_RELEASE_API = "https://api.github.com/repos/prakha194/Spoon/releases/latest"
+const val RELEASES_PAGE = "https://github.com/luciaans/Velune/releases/latest"
+private const val LATEST_RELEASE_API = "https://api.github.com/repos/luciaans/Velune/releases/latest"
 private const val NOTICE_PREFS = "release_notice"
 private const val KEY_DISMISSED = "dismissed_tag"
 private const val KEY_DISMISSED_AT = "dismissed_at"
@@ -61,7 +61,7 @@ private fun latestTag(): String? = runCatching {
         connectTimeout = 8_000
         readTimeout = 8_000
         setRequestProperty("Accept", "application/vnd.github+json")
-        setRequestProperty("User-Agent", "Melzo-Android")
+        setRequestProperty("User-Agent", "Velune-Android")
     }
     try {
         if (connection.responseCode == 200) {
@@ -138,11 +138,11 @@ fun ReleaseNotice() {
                 modifier = Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(tone(0xFF181818)),
             )
             Text(
-                "A new version of Melzo is available",
+                "A new version of Velune is available",
                 color = AppText, fontSize = 19.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp),
             )
-            Text("Melzo $version", color = AppMuted, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("Velune $version", color = AppMuted, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.padding(top = 22.dp).fillMaxWidth().height(48.dp)

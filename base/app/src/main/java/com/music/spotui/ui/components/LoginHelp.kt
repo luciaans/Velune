@@ -86,7 +86,7 @@ fun PasteCookieDialog(onClose: () -> Unit) {
         text = {
             Column {
                 Text(
-                    "Spotify's sign-in page cannot complete inside Melzo — its captcha is blocked. " +
+                    "Spotify's sign-in page cannot complete inside Velune — its captcha is blocked. " +
                         "This route avoids the page entirely.\n\n" +
                         "1. On a computer, open open.spotify.com in Chrome and sign in.\n" +
                         "2. Press F12 → Application → Cookies → https://open.spotify.com\n" +

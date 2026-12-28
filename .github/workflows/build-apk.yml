@@ -31,11 +31,11 @@ jobs:
             echo "Using the keystore committed in the repo: each build installs over the last."
           else
             mkdir -p keystore
-            keytool -genkeypair -keystore keystore/release.jks -alias spoon \
+            keytool -genkeypair -keystore keystore/release.jks -alias velune \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass spoon2026 -keypass spoon2026 \
-              -dname "CN=Spoon Modified Build, O=Prashant, C=IN"
-            printf 'storeFile=release.jks\nstorePassword=spoon2026\nkeyAlias=spoon\nkeyPassword=spoon2026\n' > keystore/keystore.properties
+              -storepass velune2026 -keypass velune2026 \
+              -dname "CN=Velune Build, O=Velune, C=ID"
+            printf 'storeFile=release.jks\nstorePassword=velune2026\nkeyAlias=velune\nkeyPassword=velune2026\n' > keystore/keystore.properties
           fi
 
       - name: Build the release APK
@@ -50,12 +50,12 @@ jobs:
             -PappVersionName=1.0.59 \
             -PappVersionCode=259 \
             -Pabis=arm64-v8a,armeabi-v7a \
-            -PupdateRepo=prakha194/Spoon \
+            -PupdateRepo=luciaans/Velune \
             --no-daemon --stacktrace
 
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
-          name: spoon-apk
+          name: velune-apk
           path: base/app/build/outputs/apk/release/*.apk
           if-no-files-found: error

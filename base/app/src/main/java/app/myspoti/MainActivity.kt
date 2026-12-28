@@ -10,27 +10,45 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +67,8 @@ import com.music.spotui.ui.theme.SpotuiTheme
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+private var launchSplashShown = false
 
 /**
  * How long the player page is given to prove the session (a non-anonymous token) once it comes back.
@@ -117,6 +137,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
         // Edge to edge on every Android version (15+ enforces it, 14 and older do not): the pages draw
         // under the status bar and handle its inset, otherwise a band of the window's colour sits
         // above their gradient on 14 and older.
@@ -168,8 +191,8 @@ class MainActivity : AppCompatActivity() {
                             val load by MyspotiRuntime.host.loginLoad.collectAsState()
                             when {
                                 load == LoginLoad.FAILED || loginProblem -> LoginProblemScreen(onRetry = {
-                                    if (load == LoginLoad.FAILED) MyspotiRuntime.host.retryLogin()
-                                    else { loginProblem = false; MyspotiRuntime.host.openLogin() }
+                                    loginProblem = false
+                                    showLogin()
                                 })
                                 load == LoginLoad.LOADING -> ConnectingScreen()
                                 // On Spotify's page itself: a way to a diagnostic report (the settings are out of reach).
@@ -221,6 +244,15 @@ class MainActivity : AppCompatActivity() {
                         // so coming back finds the same screen).
                         if (inPip) {
                             if (pipSong) com.music.spotui.ui.components.PipSong() else com.music.spotui.ui.components.PipVideo()
+                        }
+                        if (!launchSplashShown && !tv) {
+                            var showSplash by androidx.compose.runtime.remember { mutableStateOf(true) }
+                            if (showSplash) {
+                                VeluneSplashOverlay(onFinished = {
+                                    launchSplashShown = true
+                                    showSplash = false
+                                })
+                            }
                         }
                     }
                 } } }
@@ -280,7 +312,7 @@ class MainActivity : AppCompatActivity() {
         // The sign-in is over the moment the page stops being one: Spotify lands on its own pages
         // (the player, or the account page it serves instead of it). The app used to wait for the
         // player to report ready, so it could stay in the sign-in state showing Spotify's account
-        // page with Melzo's Help buttons over it, looking stuck.
+        // page with Velune's Help buttons over it, looking stuck.
         lifecycleScope.launch {
             combine(MyspotiRuntime.host.url, MyspotiRuntime.loginRequired) { url, login -> url to login }
                 .collect { (url, login) ->
@@ -481,25 +513,31 @@ class MainActivity : AppCompatActivity() {
         showingLogin = true
         MyspotiRuntime.host.attachSignInView(root) { ok ->
             if (!ok) { hideLogin(); return@attachSignInView }
-            // Signed in — but the session has to be confirmed before the login screen goes: dropping
-            // it at once showed the app's own screens while it still believed nobody was signed in,
-            // and the onboarding ("sign up") came back up. "Connecting" is shown instead, until the
-            // player reports the session.
-            // Straight into the app: the sign-in is done the moment the cookie exists, and the
-            // player is sorted out behind the screens instead of holding the user on a spinner.
-            connecting = false
             hideLogin()
-            sessionConfirmed()
+            connecting = true
             MyspotiRuntime.host.attach(root, visible = false)
             lifecycleScope.launch {
+                com.music.spotui.data.api.Api.HomeCache.clear()
+                com.music.spotui.ui.screens.ContextViewModel.clearCache()
                 MyspotiRuntime.host.load()
-                if (MyspotiRuntime.awaitSignedIn(12_000)) return@launch
-                // The player did not see the session: a fresh view, with the cookie already in the
-                // store, is the only thing that reliably clears a page that started anonymous.
-                MyspotiRuntime.host.reload()
-                // Never back to the sign-up screen: the cookie is the session, and the player is
-                // given as many tries as it needs. Bouncing the user out was the worse failure.
-                MyspotiRuntime.awaitSignedIn(20_000)
+                var ready = MyspotiRuntime.awaitSignedIn(12_000)
+                if (!ready) {
+                    // The player did not see the session: a fresh view, with the cookie already in the
+                    // store, is the only thing that reliably clears a page that started anonymous.
+                    MyspotiRuntime.host.reload()
+                    ready = MyspotiRuntime.awaitSignedIn(20_000)
+                }
+                com.music.spotui.data.api.Api.HomeCache.clear()
+                com.music.spotui.ui.screens.ContextViewModel.clearCache()
+                prefs.edit().putBoolean("LoggedIn", true).apply()
+                MyspotiRuntime.host.flushCookies()
+                if (!isFinishing) {
+                    startActivity(
+                        Intent(this@MainActivity, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                    )
+                    finish()
+                }
             }
         }
     }
@@ -507,6 +545,7 @@ class MainActivity : AppCompatActivity() {
     private fun hideLogin() {
         showingLogin = false
         loginProblem = false
+        MyspotiRuntime.host.dismissSignInView()
         MyspotiRuntime.host.attach(root, visible = false)
     }
 
@@ -786,17 +825,150 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+@androidx.compose.runtime.Composable
+private fun VeluneWaveBars() {
+    val infinite = rememberInfiniteTransition(label = "veluneWave")
+    val barHeights = listOf(10f, 18f, 24f, 18f, 10f)
+    val phases = listOf(0, 120, 240, 360, 480)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.height(28.dp),
+    ) {
+        barHeights.forEachIndexed { idx, maxH ->
+            val animH by infinite.animateFloat(
+                initialValue = 6f,
+                targetValue = maxH,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = 520,
+                        delayMillis = phases[idx],
+                        easing = FastOutSlowInEasing,
+                    ),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "bar$idx",
+            )
+            Box(
+                Modifier
+                    .width(4.dp)
+                    .height(animH.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Brush.verticalGradient(listOf(Color(0xFFA855F7), Color(0xFF7C3AED)))),
+            )
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun VeluneBrandCenter(
+    logoScale: Float = 1f,
+    logoAlpha: Float = 1f,
+    titleAlpha: Float = 1f,
+    titleOffsetDp: Float = 0f,
+    glowAlpha: Float = 0.28f,
+) {
+    Box(contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(220.dp)
+                .background(Brush.radialGradient(listOf(Color(0xFF7C3AED).copy(alpha = glowAlpha), Color.Transparent))),
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = "Velune",
+                modifier = Modifier
+                    .size(112.dp)
+                    .scale(logoScale)
+                    .alpha(logoAlpha),
+            )
+            Text(
+                "Velune",
+                color = Color.White,
+                fontFamily = com.music.spotui.ui.theme.AppSans,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                letterSpacing = 3.sp,
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .offset(y = titleOffsetDp.dp)
+                    .alpha(titleAlpha),
+            )
+            Box(Modifier.padding(top = 18.dp).alpha(titleAlpha)) {
+                VeluneWaveBars()
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun VeluneSplashOverlay(onFinished: () -> Unit) {
+    val logoScale = remember { Animatable(0.84f) }
+    val logoAlpha = remember { Animatable(0f) }
+    val titleAlpha = remember { Animatable(0f) }
+    val titleOffset = remember { Animatable(14f) }
+    val overlayAlpha = remember { Animatable(1f) }
+    val infinite = rememberInfiniteTransition(label = "splashGlow")
+    val glowAlpha by infinite.animateFloat(
+        initialValue = 0.18f,
+        targetValue = 0.34f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "glow",
+    )
+
+    LaunchedEffect(Unit) {
+        launch { logoAlpha.animateTo(1f, tween(320)) }
+        launch { logoScale.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
+        kotlinx.coroutines.delay(150)
+        launch { titleAlpha.animateTo(1f, tween(320)) }
+        launch { titleOffset.animateTo(0f, tween(360, easing = FastOutSlowInEasing)) }
+        kotlinx.coroutines.delay(900)
+        overlayAlpha.animateTo(0f, tween(350))
+        onFinished()
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .alpha(overlayAlpha.value)
+            .background(com.music.spotui.ui.theme.AppBackground),
+        contentAlignment = Alignment.Center,
+    ) {
+        VeluneBrandCenter(
+            logoScale = logoScale.value,
+            logoAlpha = logoAlpha.value,
+            titleAlpha = titleAlpha.value,
+            titleOffsetDp = titleOffset.value,
+            glowAlpha = glowAlpha,
+        )
+    }
+}
+
 /** Shown between Spotify's login page and the first screen. */
 @androidx.compose.runtime.Composable
 private fun ConnectingScreen() {
-    androidx.compose.foundation.layout.Box(
-        androidx.compose.ui.Modifier.fillMaxSize().background(com.music.spotui.ui.theme.AppBackground),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
+    val infinite = rememberInfiniteTransition(label = "connGlow")
+    val glowAlpha by infinite.animateFloat(
+        initialValue = 0.18f,
+        targetValue = 0.34f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "glow",
+    )
+    Box(
+        Modifier.fillMaxSize().background(com.music.spotui.ui.theme.AppBackground),
+        contentAlignment = Alignment.Center,
     ) {
-        androidx.compose.material3.CircularProgressIndicator(color = com.music.spotui.ui.theme.AppAccent)
+        VeluneBrandCenter(glowAlpha = glowAlpha)
         // Reported: a loading that never ends after the sign-in. Past a long wait, a way to a report.
-        var long by androidx.compose.runtime.remember { mutableStateOf(false) }
-        androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(12_000); long = true }
+        var long by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(12_000); long = true }
         if (long) com.music.spotui.ui.components.LoginReportLink(
             Modifier.align(Alignment.BottomCenter).systemBarsPadding().padding(bottom = 24.dp))
     }

@@ -45,7 +45,7 @@ object SupportReminder {
     enum class Accent(val key: String, val color: Color) {
         GREEN("green", Color(0xFF1ED760)),
         BLUE("blue", Color(0xFF509BF5)),
-        PURPLE("purple", Color(0xFFAF7AF6)),
+        PURPLE("purple", Color(0xFFA855F7)),
         PINK("pink", Color(0xFFF573A0)),
         ORANGE("orange", Color(0xFFFF9E3D)),
     }
@@ -55,15 +55,15 @@ object SupportReminder {
     /** The supporter level in effect (NONE while perks are off). */
     val level: Level get() = if (PERKS_ENABLED) storedLevel else Level.NONE
     /** The accent chosen for the Classic look. */
-    var classicAccent by mutableStateOf(Accent.GREEN)
+    var classicAccent by mutableStateOf(Accent.PURPLE)
         private set
     /** The accent chosen for the Immersive look. */
-    var immersiveAccent by mutableStateOf(Accent.GREEN)
+    var immersiveAccent by mutableStateOf(Accent.PURPLE)
         private set
     /** A colour was picked for Immersive (green is also the default): the look has its own default accent until then. */
     var immersiveAccentChosen by mutableStateOf(false)
         private set
-    var icon by mutableStateOf(Accent.GREEN)
+    var icon by mutableStateOf(Accent.PURPLE)
         private set
 
     /** The accent chosen for a look. */
@@ -94,13 +94,13 @@ object SupportReminder {
         storedLevel = runCatching { Level.valueOf(p.getString("level", "NONE")!!) }.getOrDefault(Level.NONE)
         // One accent used to serve both looks: whoever picked one keeps it for each look.
         if (p.contains(KEY_ACCENT) && !p.contains(KEY_ACCENT_CLASSIC) && !p.contains(KEY_ACCENT_IMMERSIVE)) {
-            val old = p.getString(KEY_ACCENT, "green")
+            val old = p.getString(KEY_ACCENT, "purple")
             p.edit().putString(KEY_ACCENT_CLASSIC, old).putString(KEY_ACCENT_IMMERSIVE, old).apply()
         }
-        classicAccent = Accent.entries.firstOrNull { it.key == p.getString(KEY_ACCENT_CLASSIC, "green") } ?: Accent.GREEN
-        immersiveAccent = Accent.entries.firstOrNull { it.key == p.getString(KEY_ACCENT_IMMERSIVE, "green") } ?: Accent.GREEN
+        classicAccent = Accent.entries.firstOrNull { it.key == p.getString(KEY_ACCENT_CLASSIC, "purple") } ?: Accent.PURPLE
+        immersiveAccent = Accent.entries.firstOrNull { it.key == p.getString(KEY_ACCENT_IMMERSIVE, "purple") } ?: Accent.PURPLE
         immersiveAccentChosen = p.contains(KEY_ACCENT_IMMERSIVE)
-        icon = Accent.entries.firstOrNull { it.key == p.getString("icon", "green") } ?: Accent.GREEN
+        icon = Accent.entries.firstOrNull { it.key == p.getString("icon", "purple") } ?: Accent.PURPLE
     }
 
     /** Donation reminders are off in this build: no pop-up asks for money. */

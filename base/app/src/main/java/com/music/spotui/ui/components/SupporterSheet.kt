@@ -68,13 +68,7 @@ private fun accentName(a: Accent) = when (a) {
     Accent.ORANGE -> R.string.color_orange
 }
 
-private fun iconMark(a: Accent) = when (a) {
-    Accent.GREEN -> R.drawable.ic_launcher_foreground
-    Accent.BLUE -> R.drawable.ic_launcher_foreground_blue
-    Accent.PURPLE -> R.drawable.ic_launcher_foreground_purple
-    Accent.PINK -> R.drawable.ic_launcher_foreground_pink
-    Accent.ORANGE -> R.drawable.ic_launcher_foreground_orange
-}
+private fun iconMark(a: Accent) = R.drawable.ic_launcher_foreground
 
 /** "I've supported": on trust, a donation or a monthly support. */
 @Composable
