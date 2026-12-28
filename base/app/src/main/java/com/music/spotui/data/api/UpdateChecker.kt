@@ -157,7 +157,9 @@ object UpdateChecker {
         val named = "${if (beta) "$name-Beta" else name}-$version"
         val byName = (0 until assets.length()).map { assets.getJSONObject(it) }.associateBy { it.optString("name") }
         // One universal APK first (what this repository publishes), then the per-ABI ones.
-        return (listOf("$named-universal.apk") + abis.filter { it in RELEASE_ABIS }.map { "$named-${RELEASE_ABIS.getValue(it)}.apk" })
+        val supported = abis.filter { it in RELEASE_ABIS }
+        if (supported.isEmpty()) return ""
+        return (listOf("$named-universal.apk") + supported.map { "$named-${RELEASE_ABIS.getValue(it)}.apk" })
             .firstNotNullOfOrNull { byName[it] }?.optString("browser_download_url").orEmpty()
     }
 
